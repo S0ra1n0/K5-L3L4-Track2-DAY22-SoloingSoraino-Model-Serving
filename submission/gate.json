@@ -1,6 +1,6 @@
 {
- "max_mean_kld": null,
- "min_same_top_pct": null,
- "max_vi_drop_pts": null,
- "why": ""
+ "max_mean_kld": 0.1,
+ "min_same_top_pct": 87,
+ "max_vi_drop_pts": 7,
+ "why": "Đổi độ chính xác lấy tốc độ, tiếng Việt lệch max 2 câu"
 }
