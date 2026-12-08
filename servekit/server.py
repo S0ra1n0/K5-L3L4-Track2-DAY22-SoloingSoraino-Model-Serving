@@ -14,8 +14,9 @@ from pathlib import Path
 def find(binary: str) -> str:
     """Find a llama.cpp binary: $LLAMA_BIN_DIR first, then PATH."""
     d = os.environ.get("LLAMA_BIN_DIR")
-    if d and (Path(d) / binary).exists():
-        return str(Path(d) / binary)
+    for name in (binary, binary + ".exe"):  # Windows builds ship llama-server.exe
+        if d and (Path(d) / name).exists():
+            return str(Path(d) / name)
     p = shutil.which(binary)
     if not p:
         raise SystemExit(
@@ -66,7 +67,10 @@ def llama_server(model: str, port: int = 8792, ctx: int = 4096, parallel: int = 
             time.sleep(0.4)
         yield url, argv
     finally:
-        proc.send_signal(signal.SIGINT)
+        if os.name == "nt":  # Windows Popen.send_signal rejects SIGINT (ValueError) and the server would keep the port
+            proc.terminate()
+        else:
+            proc.send_signal(signal.SIGINT)
         try:
             proc.wait(timeout=20)
         except subprocess.TimeoutExpired:
